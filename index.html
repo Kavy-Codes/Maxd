@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>MAXD — Looksmaxx Daily</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111;
+  --bg3: #161616;
+  --border: #222;
+  --border2: #2a2a2a;
+  --text: #e8e8e8;
+  --muted: #555;
+  --muted2: #888;
+  --accent: #d4ff00;
+  --accent-dim: rgba(212,255,0,0.08);
+  --accent-border: rgba(212,255,0,0.2);
+  --red: #ff4444;
+  --orange: #ff8c42;
+  --green: #44dd88;
+  --blue: #4488ff;
+  --purple: #aa66ff;
+  --card: #131313;
+  --card2: #181818;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ======= LAYOUT ======= */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+#screen {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  padding-bottom: 80px;
+}
+
+#screen::-webkit-scrollbar { display: none; }
+
+/* ======= TOP BAR ======= */
+#topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.topbar-date {
+  font-size: 10px;
+  color: var(--muted2);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.topbar-streak {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  padding: 5px 10px;
+  border-radius: 2px;
+}
+
+.streak-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.streak-label { font-size: 9px; color: var(--muted2); letter-spacing: 1px; }
+
+/* ======= BOTTOM NAV ======= */
+#bottomnav {
+  display: flex;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-bottom);
+  flex-shrink: 0;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 0 8px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--muted);
+  transition: color 0.15s;
+  position: relative;
+}
+
+.nav-item.active { color: var(--accent); }
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 20%; right: 20%;
+  height: 1px;
+  background: var(--accent);
+}
+
+.nav-icon { font-size: 20px; line-height: 1; }
+.nav-label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; font-weight: 500; }
+
+/* ======= SECTIONS ======= */
+.page { display: none; padding: 0; }
+.page.active { display: block; }
+
+/* ======= CARDS ======= */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin: 10px 14px;
+  padding: 16px;
+  border-radius: 2px;
+}
+
+.card-title {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted2);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title span { color: var(--accent); }
+
+/* ======= TODAY PAGE ======= */
+.score-hero {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 18px 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.score-main {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.score-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.score-context {
+  padding-bottom: 10px;
+}
+
+.score-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.score-sub {
+  font-size: 13px;
+  color: var(--muted2);
+  font-style: italic;
+  font-family: 'Instrument Serif', serif;
+}
+
+.score-stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  border-radius: 2px;
+}
+
+.stat-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.stat-label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+
+/* ======= HABIT CHECKLIST ======= */
+.habit-section {
+  margin: 10px 14px;
+}
+
+.habit-section-title {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 0 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.habit-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-radius: 2px;
+  user-select: none;
+}
+
+.habit-item:active { transform: scale(0.98); }
+.habit-item.done { border-color: rgba(68,221,136,0.3); background: rgba(68,221,136,0.04); }
+
+.habit-check {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--border2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  font-size: 12px;
+}
+
+.habit-item.done .habit-check {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.habit-icon { font-size: 18px; flex-shrink: 0; }
+
+.habit-body { flex: 1; min-width: 0; }
+.habit-name { font-size: 12px; font-weight: 500; color: var(--text); }
+.habit-item.done .habit-name { color: var(--muted2); text-decoration: line-through; }
+.habit-detail { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.habit-xp {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* ======= PROGRESS BAR ======= */
+.progress-wrap {
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  height: 4px;
+  margin: 8px 0 4px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.progress-fill.green { background: var(--green); }
+.progress-fill.orange { background: var(--orange); }
+.progress-fill.blue { background: var(--blue); }
+.progress-fill.purple { background: var(--purple); }
+
+/* ======= WATER TRACKER ======= */
+.water-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.water-cup {
+  aspect-ratio: 1;
+  border: 1.5px solid var(--border2);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg3);
+}
+
+.water-cup.filled {
+  border-color: var(--blue);
+  background: rgba(68,136,255,0.12);
+}
+
+.water-cup:active { transform: scale(0.9); }
+
+.water-total {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.water-litre {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  color: var(--blue);
+}
+
+.water-target { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+
+/* ======= SKIN PAGE ======= */
+.routine-day {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.routine-day::-webkit-scrollbar { display: none; }
+
+.day-pill {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--muted2);
+  transition: all 0.15s;
+}
+
+.day-pill.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.ingredient-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin: 6px 14px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ing-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  cursor: pointer;
+}
+
+.ing-icon { font-size: 20px; width: 36px; text-align: center; flex-shrink: 0; }
+.ing-info { flex: 1; }
+.ing-name { font-size: 12px; font-weight: 500; color: var(--text); }
+.ing-dose { font-size: 10px; color: var(--accent); margin-top: 1px; }
+.ing-evidence { font-size: 10px; color: var(--muted); }
+
+.ing-expand {
+  background: var(--bg3);
+  padding: 12px 14px;
+  font-size: 11px;
+  color: var(--muted2);
+  line-height: 1.7;
+  border-top: 1px solid var(--border);
+  display: none;
+}
+
+.ing-expand.open { display: block; }
+.ing-expand strong { color: var(--text); }
+
+/* ======= GYM PAGE ======= */
+.workout-header {
+  padding: 16px 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.workout-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+
+.workout-badge {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid var(--border2);
+  color: var(--muted2);
+  border-radius: 2px;
+}
+
+.exercise-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin: 6px 14px;
+  padding: 14px;
+  border-radius: 2px;
+}
+
+.ex-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.ex-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.ex-muscle { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+.ex-sets {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: var(--orange);
+}
+
+.set-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.set-label { font-size: 10px; color: var(--muted); width: 32px; }
+
+.set-input {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 6px 10px;
+  width: 60px;
+  text-align: center;
+  border-radius: 2px;
+  outline: none;
+}
+
+.set-input:focus { border-color: var(--accent); }
+
+.set-done {
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--border2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.set-done.checked { background: var(--green); border-color: var(--green); }
+
+/* ======= PROGRESS PAGE ======= */
+.progress-page { padding: 10px 0; }
+
+.metric-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin: 6px 14px;
+  padding: 16px;
+  border-radius: 2px;
+}
+
+.metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.metric-name {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted2);
+}
+
+.metric-change {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+
+.change-up { background: rgba(68,221,136,0.12); color: var(--green); }
+.change-down { background: rgba(255,68,68,0.12); color: var(--red); }
+.change-same { background: rgba(255,255,255,0.05); color: var(--muted2); }
+
+.metric-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 42px;
+  line-height: 1;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.metric-unit { font-size: 14px; color: var(--muted); }
+
+.sparkline {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 40px;
+  margin-top: 10px;
+}
+
+.spark-bar {
+  flex: 1;
+  background: var(--border2);
+  border-radius: 1px;
+  transition: height 0.5s;
+  min-height: 4px;
+}
+
+.spark-bar.accent { background: var(--accent); }
+
+/* ======= LOG INPUT ======= */
+.log-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.log-input-wrap { display: flex; flex-direction: column; gap: 4px; }
+.log-label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+.log-input {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 2px;
+  outline: none;
+  width: 100%;
+}
+
+.log-input:focus { border-color: var(--accent); }
+
+.btn {
+  padding: 11px 18px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  border-radius: 2px;
+  transition: all 0.15s;
+  font-weight: 500;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.btn-primary:active { opacity: 0.8; transform: scale(0.98); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted2);
+  border: 1px solid var(--border2);
+}
+
+/* ======= GUIDE PAGE ======= */
+.guide-section {
+  margin: 10px 14px;
+}
+
+.guide-category {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 1px;
+  color: var(--text);
+  padding: 16px 0 8px;
+  border-bottom: 1px solid var(--border);
+  margin: 0 14px;
+}
+
+.guide-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin: 6px 14px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.guide-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  cursor: pointer;
+}
+
+.guide-icon { font-size: 20px; width: 36px; text-align: center; flex-shrink: 0; }
+.guide-title { font-size: 12px; font-weight: 500; color: var(--text); flex: 1; }
+
+.guide-tag {
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.tag-high { background: rgba(255,68,68,0.12); color: var(--red); }
+.tag-med { background: rgba(255,140,66,0.12); color: var(--orange); }
+.tag-low { background: rgba(68,221,136,0.12); color: var(--green); }
+
+.guide-body {
+  padding: 12px 14px;
+  font-size: 11px;
+  color: var(--muted2);
+  line-height: 1.8;
+  border-top: 1px solid var(--border);
+  display: none;
+}
+
+.guide-body.open { display: block; }
+.guide-body strong { color: var(--text); }
+.guide-body .product-name {
+  display: inline-block;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  margin: 2px 2px;
+}
+
+/* ======= NOTIFICATIONS ======= */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 1000;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ======= XP POPUP ======= */
+.xp-pop {
+  position: fixed;
+  pointer-events: none;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--accent);
+  z-index: 999;
+  opacity: 0;
+  transition: all 0.6s;
+  text-shadow: 0 0 20px rgba(212,255,0,0.5);
+}
+
+/* ======= MODAL ======= */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+}
+
+.modal-bg.open { display: flex; }
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+  padding: 20px 18px 32px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+
+.modal-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+
+/* ======= TIMER ======= */
+.timer-display {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 64px;
+  letter-spacing: 2px;
+  text-align: center;
+  color: var(--accent);
+  padding: 20px 0;
+  line-height: 1;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+/* ======= SUPPLEMENTS ======= */
+.supp-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin: 6px 14px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+
+.supp-item.taken { border-color: rgba(68,221,136,0.3); background: rgba(68,221,136,0.04); }
+.supp-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.supp-info { flex: 1; }
+.supp-name { font-size: 12px; font-weight: 500; }
+.supp-dose { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.supp-time { font-size: 10px; color: var(--muted2); }
+.supp-check { font-size: 16px; }
+
+/* ======= ANIMATIONS ======= */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.slide-up { animation: slideUp 0.4s both; }
+
+/* ======= SECTION HEADERS ======= */
+.page-header {
+  padding: 16px 14px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-header-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.page-header-sub {
+  font-size: 11px;
+  color: var(--muted2);
+  margin-top: 4px;
+  font-style: italic;
+  font-family: 'Instrument Serif', serif;
+}
+
+/* DAY SELECTOR */
+.today-off {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--muted);
+  font-style: italic;
+  font-family: 'Instrument Serif', serif;
+  font-size: 15px;
+}
+
+/* ======= RESPONSIVE ======= */
+@media (min-width: 500px) {
+  #app { max-width: 430px; margin: 0 auto; box-shadow: 0 0 80px rgba(0,0,0,0.5); }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div>
+      <div class="topbar-logo">MAXD</div>
+      <div class="topbar-date" id="todayDate"></div>
+    </div>
+    <div class="topbar-streak">
+      <div>
+        <div class="streak-num" id="streakNum">0</div>
+        <div class="streak-label">Day Streak 🔥</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN SCREEN -->
+  <div id="screen">
+
+    <!-- ===== TODAY PAGE ===== -->
+    <div class="page active" id="page-today">
+
+      <!-- Score Hero -->
+      <div class="score-hero">
+        <div class="score-main">
+          <div class="score-big" id="todayScore">0</div>
+          <div class="score-context">
+            <div class="score-label">Today's Score</div>
+            <div class="score-sub" id="scoreQuote">Complete your habits</div>
+          </div>
+        </div>
+        <div class="score-stat">
+          <div class="stat-val" style="color:var(--green)" id="doneCount">0</div>
+          <div class="stat-label">Done Today</div>
+        </div>
+        <div class="score-stat">
+          <div class="stat-val" style="color:var(--muted2)" id="totalCount">0</div>
+          <div class="stat-label">Total Habits</div>
+        </div>
+      </div>
+
+      <!-- Daily Progress Ring -->
+      <div class="card">
+        <div class="card-title">Daily Progress <span id="pctText">0%</span></div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="mainProgressBar" style="width:0%"></div>
+        </div>
+        <div style="font-size:10px; color:var(--muted); margin-top:4px">Keep it up — consistency compounds over months</div>
+      </div>
+
+      <!-- WATER TRACKER -->
+      <div class="card">
+        <div class="card-title">Water Intake <span id="waterLabel">0 / 8 cups</span></div>
+        <div class="water-grid" id="waterGrid"></div>
+        <div class="water-total">
+          <div class="water-litre" id="waterLitres">0.0L</div>
+          <div class="water-target">Target: 3.2L (8 cups × 400ml)</div>
+        </div>
+      </div>
+
+      <!-- MORNING HABITS -->
+      <div class="habit-section">
+        <div class="habit-section-title">🌅 Morning Routine</div>
+        <div id="morning-habits"></div>
+      </div>
+
+      <!-- SUPPLEMENTS -->
+      <div class="habit-section">
+        <div class="habit-section-title">💊 Supplements</div>
+        <div id="supp-habits"></div>
+      </div>
+
+      <!-- DAY HABITS -->
+      <div class="habit-section">
+        <div class="habit-section-title">☀️ Throughout Day</div>
+        <div id="day-habits"></div>
+      </div>
+
+      <!-- NIGHT HABITS -->
+      <div class="habit-section">
+        <div class="habit-section-title">🌙 Night Routine</div>
+        <div id="night-habits"></div>
+      </div>
+
+    </div>
+
+    <!-- ===== SKIN PAGE ===== -->
+    <div class="page" id="page-skin">
+      <div class="page-header">
+        <div class="page-header-title">Skin Protocol</div>
+        <div class="page-header-sub">Combination-Oily · Acne-prone · Indian skin</div>
+      </div>
+
+      <!-- Week toggle: what day is it for adapalene -->
+      <div style="padding: 12px 14px 4px;">
+        <div style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--muted2); margin-bottom:8px;">Adapalene Week Schedule</div>
+        <div style="display:flex; gap:6px;">
+          <div id="ad-w1" onclick="toggleAdapalene(1)" style="flex:1; padding:8px; text-align:center; border:1px solid var(--border); font-size:10px; letter-spacing:1px; cursor:pointer; border-radius:2px; transition:all 0.15s;">Week 1–2<br><span style="font-size:9px; color:var(--muted)">3×/week</span></div>
+          <div id="ad-w2" onclick="toggleAdapalene(2)" style="flex:1; padding:8px; text-align:center; border:1px solid var(--border); font-size:10px; letter-spacing:1px; cursor:pointer; border-radius:2px; transition:all 0.15s;">Week 3–4<br><span style="font-size:9px; color:var(--muted)">5×/week</span></div>
+          <div id="ad-w3" onclick="toggleAdapalene(3)" style="flex:1; padding:8px; text-align:center; border:1px solid var(--border); font-size:10px; letter-spacing:1px; cursor:pointer; border-radius:2px; transition:all 0.15s;">Week 5+<br><span style="font-size:9px; color:var(--muted)">Daily</span></div>
+        </div>
+      </div>
+
+      <div class="guide-category">🌅 Morning</div>
+
+      <div class="ingredient-card">
+        <div class="ing-header" onclick="toggleIng(this)">
+          <div class="ing-icon">🧼</div>
+          <div class="ing-info">
+            <div class="ing-name">Cetaphil Oily Skin Cleanser</div>
+            <div class="ing-dose">Step 1 — 30 seconds, cool water</div>
+            <div class="ing-evidence">★★★★★ Evidence · ₹395</div>
+          </div>
+          <div style="color:var(--muted); font-size:18px">›</div>
+        </div>
+        <div class="ing-expand">
+          <strong>Why:</strong> Removes overnight oil and dead skin without stripping skin barrier. Gentle enough for twice-daily use.<br><br>
+          <strong>How:</strong> Wet face, pump 2x, lather 30 seconds, rinse with cool water (not hot — hot strips barrier). Pat dry, don't rub.<br><br>
+          <strong>Mistake to avoid:</strong> Over-cleansing. Max 2x per day. More strips oil → skin overproduces more oil.
+        </div>
+      </div>
+
+      <div class="ingredient-card">
+        <div class="ing-header" onclick="toggleIng(this)">
+          <div class="ing-icon">💧</div>
+          <div class="ing-info">
+            <div class="ing-name">Minimalist Niacinamide 10% + Zinc</div>
+            <div class="ing-dose">Step 2 — 3–4 drops, press in</div>
+            <div class="ing-evidence">★★★★★ Evidence · ₹349</div>
+          </div>
+          <div style="color:var(--muted); font-size:18px">›</div>
+        </div>
+        <div class="ing-expand">
+          <strong>Science:</strong> Niacinamide blocks melanosomes transferring to skin cells — directly fades PIH marks. Also reduces sebum production by up to 25% and minimises pore appearance.<br><br>
+          <strong>Timeline:</strong> Oiliness improves in 2–3 weeks. PIH fading in 6–8 weeks. Consistent SPF doubles the speed.
+        </div>
+      </div>
+
+      <div class="ingredient-card">
+        <div class="ing-header" onclick="toggleIng(this)">
+          <div class="ing-icon">🌿</div>
+          <div class="ing-info">
+            <div class="ing-name">Neutrogena Hydro Boost (Water Gel)</div>
+            <div class="ing-dose">Step 3 — pea-sized, non-comedogenic</div>
+            <div class="ing-evidence">★★★★☆ Evidence · ₹699</div>
+          </div>
+          <div style="color:var(--muted); font-size:18px">›</div>
+        </div>
+        <div class="ing-expand">
+          <strong>Why gel:</strong> Your skin is oily so you need moisture, not oil. Water-gel formulas hydrate without adding sebum. Hydrated skin = less oiliness paradoxically.<br><br>
+          <strong>Budget swap:</strong> Minimalist Daily Moisturiser SPF 50 or Simple Kind to Skin moisturiser (₹250) works fine.
+        </div>
+      </div>
+
+      <div class="ingredient-card">
+        <div class="ing-header" onclick="toggleIng(this)">
+          <div class="ing-icon">☀️</div>
+          <div class="ing-info">
+            <div class="ing-name">Minimalist Sunscreen SPF 50 PA++++</div>
+            <div class="ing-dose">Step 4 — 2 finger lengths. Every. Single. Day.</div>
+            <div class="ing-evidence">★★★★★ Critical · ₹329</div>
+          </div>
+          <div style="color:var(--muted); font-size:18px">›</div>
+        </div>
+        <div class="ing-expand">
+          <strong>Non-negotiable:</strong> UV rays darken PIH marks permanently. Without SPF, your niacinamide and adapalene work at 30% effectiveness. SPF multiplies everything else.<br><br>
+          <strong>Even indoors:</strong> UVA penetrates windows. Apply daily regardless of weather.<br><br>
+          <strong>Amount:</strong> 2-finger rule (index + middle finger length). Most people use 25% of the needed amount.
+        </div>
+      </div>
+
+      <div class="guide-category">🌙 Night</div>
+
+      <div class="ingredient-card">
+        <div class="ing-header" onclick="toggleIng(this)">
+          <div class="ing-icon">🎯</div>
+          <div class="ing-info">
+            <div class="ing-name">Persol 2.5% Benzoyl Peroxide</div>
+            <div class="ing-dose">Step 2 (Mon/Wed/Fri) — spot only</div>
+            <div class="ing-evidence">★★★★★ Evidence · ₹130</div>
+          </div>
+          <div style="color:var(--muted); font-size:18px">›</div>
+        </div>
+        <div class="ing-expand">
+          <strong>How it works:</strong> Directly kills C. acnes bacteria by releasing oxygen into pores. 2.5% is as effective as 10% with far less irritation and bleaching risk.<br><br>
+          <strong>Important:</strong> Can bleach fabric. Use white pillowcase. Apply only to acne-prone areas, not whole face. Rinse after 10 minutes at first, then leave-on once tolerating.
+        </div>
+      </div>
+
+      <div class="ingredient-card">
+        <div class="ing-header" onclick="toggleIng(this)">
+          <div class="ing-icon">⭐</div>
+          <div class="ing-info">
+            <div class="ing-name">Adaferin Gel 0.1% (Adapalene)</div>
+            <div class="ing-dose">Step 3 — thin layer, 20 min after cleansing</div>
+            <div class="ing-evidence">★★★★★ Gold Standard · ₹180</div>
+          </div>
+          <div style="color:var(--muted); font-size:18px">›</div>
+        </div>
+        <div class="ing-expand">
+          <strong>The most important product:</strong> Adapalene is a 3rd-gen retinoid that prevents new comedone formation, speeds cell turnover, fades PIH, and improves skin texture.<br><br>
+          <strong>Purging:</strong> Weeks 2–4 may see more breakouts. This is existing clogs surfacing faster — NOT a reaction. Push through. Results begin week 5–6.<br><br>
+          <strong>Schedule:</strong> Week 1–2: Mon/Wed/Fri. Week 3–4: 5x/week. Week 5+: Daily.
+        </div>
+      </div>
+
+      <div class="ingredient-card">
+        <div class="ing-header" onclick="toggleIng(this)">
+          <div class="ing-icon">🛡️</div>
+          <div class="ing-info">
+            <div class="ing-name">CeraVe Moisturising Cream</div>
+            <div class="ing-dose">Step 4 — lock everything in</div>
+            <div class="ing-evidence">★★★★★ Barrier repair · ₹749</div>
+          </div>
+          <div style="color:var(--muted); font-size:18px">›</div>
+        </div>
+        <div class="ing-expand">
+          <strong>Why night cream:</strong> Adapalene is drying. CeraVe has ceramides that repair and maintain skin barrier — reduces peeling, redness, and adapalene side effects dramatically.<br><br>
+          <strong>Budget swap:</strong> Vaseline (petroleum jelly) as last step also works as a moisture lock. ₹80. Ugly but effective.
+        </div>
+      </div>
+
+      <div class="guide-category">📅 Weekly</div>
+
+      <div class="ingredient-card">
+        <div class="ing-header" onclick="toggleIng(this)">
+          <div class="ing-icon">🏔️</div>
+          <div class="ing-info">
+            <div class="ing-name">Multani Mitti Clay Mask</div>
+            <div class="ing-dose">Sunday evening — 10–15 minutes</div>
+            <div class="ing-evidence">★★★☆☆ Evidence · ₹50</div>
+          </div>
+          <div style="color:var(--muted); font-size:18px">›</div>
+        </div>
+        <div class="ing-expand">
+          <strong>Mix:</strong> Multani mitti powder + rosewater to paste. Apply to T-zone (forehead/nose/chin). Leave 10–15 min, rinse with cool water. Moisturise after.<br><br>
+          <strong>Effect:</strong> Draws excess sebum from pores, reduces weekly oiliness. Very affordable Indian option. Do NOT do more than 1x/week — over-drying kills barrier.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== GYM PAGE ===== -->
+    <div class="page" id="page-gym">
+      <div class="page-header">
+        <div class="page-header-title">Gym Protocol</div>
+        <div class="page-header-sub">PPL · Beginner · 3 days/week</div>
+      </div>
+
+      <!-- Day tabs -->
+      <div style="display:flex; border-bottom:1px solid var(--border);">
+        <div class="gym-tab active" onclick="switchGymDay(0, this)" style="flex:1; padding:12px; text-align:center; font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; border-bottom:2px solid var(--accent); color:var(--accent);">Push</div>
+        <div class="gym-tab" onclick="switchGymDay(1, this)" style="flex:1; padding:12px; text-align:center; font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted);">Pull</div>
+        <div class="gym-tab" onclick="switchGymDay(2, this)" style="flex:1; padding:12px; text-align:center; font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted);">Legs</div>
+        <div class="gym-tab" onclick="switchGymDay(3, this)" style="flex:1; padding:12px; text-align:center; font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted);">Cali</div>
+      </div>
+
+      <div id="gym-day-0" class="gym-day-panel">
+        <div class="workout-header">
+          <div>
+            <div class="workout-title">Push Day</div>
+            <div style="font-size:10px; color:var(--muted); letter-spacing:1px;">CHEST · SHOULDERS · TRICEPS · MON</div>
+          </div>
+          <div class="workout-badge">~60 min</div>
+        </div>
+        <div id="exercises-push"></div>
+        <div style="padding:8px 14px 16px;">
+          <button class="btn btn-ghost" style="width:100%;" onclick="openTimerModal()">⏱ Rest Timer</button>
+        </div>
+      </div>
+
+      <div id="gym-day-1" class="gym-day-panel" style="display:none">
+        <div class="workout-header">
+          <div>
+            <div class="workout-title">Pull Day</div>
+            <div style="font-size:10px; color:var(--muted); letter-spacing:1px;">BACK · BICEPS · REAR DELTS · WED</div>
+          </div>
+          <div class="workout-badge">~60 min</div>
+        </div>
+        <div id="exercises-pull"></div>
+        <div style="padding:8px 14px 16px;">
+          <button class="btn btn-ghost" style="width:100%;" onclick="openTimerModal()">⏱ Rest Timer</button>
+        </div>
+      </div>
+
+      <div id="gym-day-2" class="gym-day-panel" style="display:none">
+        <div class="workout-header">
+          <div>
+            <div class="workout-title">Leg Day</div>
+            <div style="font-size:10px; color:var(--muted); letter-spacing:1px;">QUADS · HAMSTRINGS · GLUTES · FRI</div>
+          </div>
+          <div class="workout-badge">~55 min</div>
+        </div>
+        <div id="exercises-legs"></div>
+        <div style="padding:8px 14px 16px;">
+          <button class="btn btn-ghost" style="width:100%;" onclick="openTimerModal()">⏱ Rest Timer</button>
+        </div>
+      </div>
+
+      <div id="gym-day-3" class="gym-day-panel" style="display:none">
+        <div class="workout-header">
+          <div>
+            <div class="workout-title">Calisthenics</div>
+            <div style="font-size:10px; color:var(--muted); letter-spacing:1px;">NO GYM NEEDED · ANYWHERE</div>
+          </div>
+          <div class="workout-badge">~45 min</div>
+        </div>
+        <div id="exercises-cali"></div>
+      </div>
+
+    </div>
+
+    <!-- ===== PROGRESS PAGE ===== -->
+    <div class="page" id="page-progress">
+      <div class="page-header">
+        <div class="page-header-title">Progress Log</div>
+        <div class="page-header-sub">Track weekly. Consistency reveals results.</div>
+      </div>
+
+      <!-- Log Form -->
+      <div class="card">
+        <div class="card-title">Log This Week</div>
+        <div class="log-form">
+          <div class="log-input-wrap">
+            <div class="log-label">Weight (kg)</div>
+            <input class="log-input" id="inp-weight" type="number" placeholder="58" step="0.1">
+          </div>
+          <div class="log-input-wrap">
+            <div class="log-label">Sleep (hrs)</div>
+            <input class="log-input" id="inp-sleep" type="number" placeholder="8" step="0.5">
+          </div>
+          <div class="log-input-wrap">
+            <div class="log-label">Skin (1–10)</div>
+            <input class="log-input" id="inp-skin" type="number" placeholder="5" min="1" max="10">
+          </div>
+          <div class="log-input-wrap">
+            <div class="log-label">Energy (1–10)</div>
+            <input class="log-input" id="inp-energy" type="number" placeholder="6" min="1" max="10">
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="logProgress()">Log Entry</button>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div id="progress-metrics"></div>
+
+      <!-- Skin trend note -->
+      <div class="card" style="margin-top:0">
+        <div class="card-title">📊 Projection</div>
+        <div style="font-size:11px; color:var(--muted2); line-height:1.8;">
+          <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border);">
+            <span>Active acne reduction</span><span style="color:var(--green)">Week 4–6</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border);">
+            <span>PIH marks 50% faded</span><span style="color:var(--orange)">Week 8–10</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border);">
+            <span>Full skin clear</span><span style="color:var(--accent)">Week 12–16</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border);">
+            <span>+3kg muscle visible</span><span style="color:var(--blue)">Month 2–3</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:4px 0;">
+            <span>Jaw definition improved</span><span style="color:var(--purple)">Month 4–5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Streak calendar -->
+      <div class="card">
+        <div class="card-title">This Month <span id="monthLabel"></span></div>
+        <div id="streak-calendar" style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px;"></div>
+      </div>
+
+    </div>
+
+    <!-- ===== GUIDE PAGE ===== -->
+    <div class="page" id="page-guide">
+      <div class="page-header">
+        <div class="page-header-title">Full Guide</div>
+        <div class="page-header-sub">All science. All products. All calculations.</div>
+      </div>
+
+      <!-- Calculations box -->
+      <div class="card">
+        <div class="card-title">⚡ Your Numbers</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div style="background:var(--bg3); border:1px solid var(--border2); padding:12px; border-radius:2px;">
+            <div style="font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:4px">Daily Calories</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--orange); line-height:1">2,800</div>
+            <div style="font-size:10px; color:var(--muted)">kcal (bulk surplus)</div>
+          </div>
+          <div style="background:var(--bg3); border:1px solid var(--border2); padding:12px; border-radius:2px;">
+            <div style="font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:4px">Protein / Day</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--green); line-height:1">116g</div>
+            <div style="font-size:10px; color:var(--muted)">2g per kg bodyweight</div>
+          </div>
+          <div style="background:var(--bg3); border:1px solid var(--border2); padding:12px; border-radius:2px;">
+            <div style="font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:4px">Water / Day</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--blue); line-height:1">3.2L</div>
+            <div style="font-size:10px; color:var(--muted)">8 × 400ml cups</div>
+          </div>
+          <div style="background:var(--bg3); border:1px solid var(--border2); padding:12px; border-radius:2px;">
+            <div style="font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:4px">Sleep / Night</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--purple); line-height:1">8.5h</div>
+            <div style="font-size:10px; color:var(--muted)">Lights out 10:30pm</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overbite -->
+      <div class="guide-category">🦷 Overbite Treatment</div>
+      <div class="guide-item">
+        <div class="guide-head" onclick="toggleGuide(this)">
+          <div class="guide-icon">🆓</div>
+          <div class="guide-title">Mewing + Falim Gum</div>
+          <div class="guide-tag tag-low">Free</div>
+        </div>
+        <div class="guide-body">
+          <strong>Mewing:</strong> Tongue flat on roof of mouth at rest, lips sealed, back teeth lightly touching. Do this 24/7 — it becomes automatic in 2–3 weeks.<br><br>
+          <strong>Falim Gum:</strong> Unsweetened Turkish chewing gum. Chew 1–2 pieces for 20–30 min daily. Builds masseter muscles, widens lower face slightly, improves jaw definition.<br><br>
+          <strong>Realistic results:</strong> Won't fix structural overbite. Will improve jaw definition, posture, and profile appearance. Long game (6–24 months).
+        </div>
+      </div>
+      <div class="guide-item">
+        <div class="guide-head" onclick="toggleGuide(this)">
+          <div class="guide-icon">⭐</div>
+          <div class="guide-title">Braces / Invisalign — The Real Fix</div>
+          <div class="guide-tag tag-high">₹30K–1.5L</div>
+        </div>
+        <div class="guide-body">
+          <strong>Your case:</strong> Based on photos, your overbite is dental (teeth position), not skeletal (jaw bone). This means braces fix it completely without surgery.<br><br>
+          <strong>Metal braces:</strong> ₹30,000–60,000. Most affordable. 14–18 months. Effective.<br>
+          <strong>Invisalign:</strong> ₹80,000–1,50,000. Removable, invisible. Same timeline for mild-moderate overbite.<br><br>
+          <strong>Action:</strong> Book consultations with 2–3 orthodontists (not just dentists). Quotes are free. Start saving ₹3,000/month toward it now.
+        </div>
+      </div>
+
+      <!-- Supplements -->
+      <div class="guide-category">💊 Supplements</div>
+      <div class="guide-item">
+        <div class="guide-head" onclick="toggleGuide(this)">
+          <div class="guide-icon">☀️</div>
+          <div class="guide-title">Vitamin D3 — 2000 IU morning</div>
+          <div class="guide-tag tag-high">Critical</div>
+        </div>
+        <div class="guide-body">
+          <strong>Why you need it:</strong> 70–90% of Indians are deficient. Vitamin D regulates testosterone production, immune function, and skin healing. Deficiency = low energy, poor skin recovery, lower muscle growth.<br><br>
+          <strong>Take with:</strong> A fatty meal (eggs, nuts) — D3 is fat-soluble. ₹200–300 / 60 caps on Amazon.<br><br>
+          <strong>Brand:</strong> HealthKart, Now Foods, or any reputable brand with D3+K2 combo.
+        </div>
+      </div>
+      <div class="guide-item">
+        <div class="guide-head" onclick="toggleGuide(this)">
+          <div class="guide-icon">⚡</div>
+          <div class="guide-title">Creatine Monohydrate — 5g daily</div>
+          <div class="guide-tag tag-high">Most Researched</div>
+        </div>
+        <div class="guide-body">
+          <strong>What it does:</strong> Increases ATP (cellular energy) → stronger workouts → more muscle. Also shown in studies to improve cognitive performance and memory. Most studied supplement in history.<br><br>
+          <strong>How:</strong> 5g daily, any time, mix in water or juice. No loading phase needed. Works after 2–3 weeks of consistent use.<br><br>
+          <strong>Side effect:</strong> Slight weight gain (1–2kg water in muscles). This is normal and good — makes muscles look fuller.
+        </div>
+      </div>
+      <div class="guide-item">
+        <div class="guide-head" onclick="toggleGuide(this)">
+          <div class="guide-icon">🔴</div>
+          <div class="guide-title">Zinc — 25mg with dinner</div>
+          <div class="guide-tag tag-high">Acne killer</div>
+        </div>
+        <div class="guide-body">
+          <strong>Science:</strong> Zinc reduces acne as effectively as low-dose antibiotics in clinical trials. It reduces sebum production, has anti-inflammatory effects, and supports testosterone.<br><br>
+          <strong>Important:</strong> Don't exceed 40mg/day. Take with food — on empty stomach causes nausea. Zinc picolinate or bisglycinate are best absorbed forms.
+        </div>
+      </div>
+      <div class="guide-item">
+        <div class="guide-head" onclick="toggleGuide(this)">
+          <div class="guide-icon">🐟</div>
+          <div class="guide-title">Omega-3 — 2g EPA+DHA daily</div>
+          <div class="guide-tag tag-med">Anti-inflammatory</div>
+        </div>
+        <div class="guide-body">
+          <strong>For acne:</strong> EPA reduces leukotriene B4 — a key inflammatory molecule in acne pathogenesis. Studies show ~40% reduction in acne with consistent Omega-3.<br><br>
+          <strong>For skin:</strong> Strengthens cell membranes, reduces transepidermal water loss (TEWL), improves dry/flaky skin from adapalene.<br><br>
+          <strong>Source:</strong> Fish oil capsules OR flaxseed oil for vegetarian. Take with meals.
+        </div>
+      </div>
+
+      <!-- Diet -->
+      <div class="guide-category">🍽️ Diet Rules</div>
+      <div class="guide-item">
+        <div class="guide-head" onclick="toggleGuide(this)">
+          <div class="guide-icon">🚫</div>
+          <div class="guide-title">Foods That Cause Acne</div>
+          <div class="guide-tag tag-high">Avoid</div>
+        </div>
+        <div class="guide-body">
+          <strong>High-GI foods:</strong> White bread, maida products, packaged chips, sugary drinks. These spike insulin → increases IGF-1 → stimulates sebum and acne.<br><br>
+          <strong>Dairy (especially milk):</strong> Milk contains IGF-1 and hormones that directly stimulate sebaceous glands. Curd/yogurt is much better tolerated than milk. Try reducing milk for 4 weeks and observe.<br><br>
+          <strong>Deep fried / processed:</strong> Omega-6 heavy oils cause systemic inflammation that worsens acne.
+        </div>
+      </div>
+      <div class="guide-item">
+        <div class="guide-head" onclick="toggleGuide(this)">
+          <div class="guide-icon">✅</div>
+          <div class="guide-title">Daily Protein Sources (India)</div>
+          <div class="guide-tag tag-low">Eat More</div>
+        </div>
+        <div class="guide-body">
+          Target: <strong>116g protein/day</strong> (2g × 58kg)<br><br>
+          🥚 2 whole eggs = <strong>12g</strong><br>
+          🧀 100g paneer = <strong>18g</strong><br>
+          🍗 100g chicken breast = <strong>25g</strong><br>
+          🫘 1 katori dal = <strong>9g</strong><br>
+          🥛 200g curd = <strong>7g</strong><br>
+          🥜 30g peanuts = <strong>8g</strong><br>
+          🫙 100g soya chunks = <strong>52g</strong><br><br>
+          <strong>Sample day:</strong> 3 eggs + 100g paneer + chicken at dinner + 1 katori dal = ~85g. Whey protein shake for remaining 30g.
+        </div>
+      </div>
+
+      <!-- Budget -->
+      <div class="guide-category">💸 Student Budget</div>
+      <div class="card" style="margin:6px 14px;">
+        <div style="font-size:11px; color:var(--muted2); line-height:2.2;">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding:2px 0;"><span>Starter skincare kit (one-time)</span><strong style="color:var(--text)">₹1,800</strong></div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding:2px 0;"><span>Monthly skincare refills</span><strong style="color:var(--text)">₹300–400</strong></div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding:2px 0;"><span>Supplements / month</span><strong style="color:var(--text)">₹800–1,200</strong></div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding:2px 0;"><span>Gym membership / month</span><strong style="color:var(--text)">₹500–1,200</strong></div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding:2px 0;"><span>Grooming / month</span><strong style="color:var(--text)">₹150–250</strong></div>
+          <div style="display:flex; justify-content:space-between; padding:2px 0;"><span>Orthodontics (save toward)</span><strong style="color:var(--accent)">₹40K–80K</strong></div>
+        </div>
+        <div style="background:var(--accent-dim); border:1px solid var(--accent-border); padding:12px; margin-top:12px; border-radius:2px;">
+          <div style="font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:4px">Monthly Minimum (student mode)</div>
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--accent); line-height:1">₹1,080</div>
+          <div style="font-size:10px; color:var(--muted); margin-top:4px">Covers all skincare + basic supps. Calisthenics at home = ₹0 gym.</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="bottomnav">
+    <button class="nav-item active" onclick="switchPage('today', this)">
+      <div class="nav-icon">⚡</div>
+      <div class="nav-label">Today</div>
+    </button>
+    <button class="nav-item" onclick="switchPage('skin', this)">
+      <div class="nav-icon">✨</div>
+      <div class="nav-label">Skin</div>
+    </button>
+    <button class="nav-item" onclick="switchPage('gym', this)">
+      <div class="nav-icon">💪</div>
+      <div class="nav-label">Gym</div>
+    </button>
+    <button class="nav-item" onclick="switchPage('progress', this)">
+      <div class="nav-icon">📈</div>
+      <div class="nav-label">Progress</div>
+    </button>
+    <button class="nav-item" onclick="switchPage('guide', this)">
+      <div class="nav-icon">📖</div>
+      <div class="nav-label">Guide</div>
+    </button>
+  </div>
+
+</div>
+
+<!-- TIMER MODAL -->
+<div class="modal-bg" id="timerModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Rest Timer</div>
+    <div class="timer-display" id="timerDisplay">01:30</div>
+    <div class="timer-controls">
+      <button class="btn btn-ghost" onclick="setTimer(60)">1 min</button>
+      <button class="btn btn-ghost" onclick="setTimer(90)">90 sec</button>
+      <button class="btn btn-ghost" onclick="setTimer(120)">2 min</button>
+      <button class="btn btn-ghost" onclick="setTimer(180)">3 min</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="startTimer()" id="timerBtn">Start</button>
+      <button class="btn btn-ghost" onclick="closeTimerModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ STATE ============
+const DB_KEY = 'maxd_v3';
+
+function getDB() {
+  try {
+    return JSON.parse(localStorage.getItem(DB_KEY)) || {};
+  } catch { return {}; }
+}
+
+function saveDB(data) {
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+
+function todayKey() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getTodayData() {
+  const db = getDB();
+  const key = todayKey();
+  if (!db[key]) db[key] = { habits: {}, water: 0, logged: false };
+  return { db, key, day: db[key] };
+}
+
+function saveToday(db) {
+  saveDB(db);
+}
+
+// ============ HABITS DATA ============
+const HABITS = {
+  morning: [
+    { id: 'cleanse_am', icon: '🧼', name: 'Morning Cleanse', detail: 'Cetaphil · 30 sec · cool water', xp: 10 },
+    { id: 'niacinamide', icon: '💧', name: 'Niacinamide 10%', detail: 'Minimalist · 3 drops · press in', xp: 15 },
+    { id: 'moisturiser_am', icon: '🌿', name: 'Morning Moisturiser', detail: 'Neutrogena Hydro Boost · pea-sized', xp: 10 },
+    { id: 'spf', icon: '☀️', name: 'SPF 50 PA++++', detail: 'Minimalist · 2 finger lengths · NON-NEGOTIABLE', xp: 20 },
+    { id: 'eyebrows', icon: '✂️', name: 'Groom Eyebrows', detail: 'Thread or trim weekly · Mon only', xp: 5 },
+  ],
+  supps: [
+    { id: 'vitd', icon: '🌞', name: 'Vitamin D3 2000 IU', detail: 'With breakfast · fat-soluble', xp: 10 },
+    { id: 'zinc', icon: '⚡', name: 'Zinc 25mg', detail: 'With meal · not empty stomach', xp: 10 },
+    { id: 'omega3', icon: '🐟', name: 'Omega-3 2g', detail: 'EPA+DHA · with any meal', xp: 10 },
+    { id: 'creatine', icon: '💪', name: 'Creatine 5g', detail: 'Any time · mix in water', xp: 10 },
+    { id: 'magnesium', icon: '🌙', name: 'Magnesium 300mg', detail: 'Before bed · improves sleep', xp: 10 },
+  ],
+  day: [
+    { id: 'water', icon: '💧', name: 'Water Target 3.2L', detail: 'Track cups below · 8 × 400ml', xp: 15 },
+    { id: 'mewing', icon: '🦷', name: 'Mewing Practice', detail: 'Tongue on roof of mouth all day', xp: 8 },
+    { id: 'posture', icon: '🧍', name: 'Posture Checks', detail: 'Chin tucks hourly · no forward lean', xp: 8 },
+    { id: 'pillowcase', icon: '🛏️', name: 'Clean Pillowcase', detail: 'Change weekly · Sunday · white only', xp: 5 },
+    { id: 'nophone', icon: '📵', name: 'Phone Away at Night', detail: 'Stop scrolling 30 min before sleep', xp: 10 },
+  ],
+  night: [
+    { id: 'cleanse_pm', icon: '🧼', name: 'Night Cleanse', detail: 'Cetaphil · remove SPF + day oil', xp: 10 },
+    { id: 'bp', icon: '🎯', name: 'Benzoyl Peroxide 2.5%', detail: 'Mon / Wed / Fri only · spot apply', xp: 15 },
+    { id: 'adaferin', icon: '⭐', name: 'Adaferin Gel 0.1%', detail: 'Thin layer · 20min after cleanse', xp: 20 },
+    { id: 'moisturiser_pm', icon: '🛡️', name: 'Night Moisturiser', detail: 'CeraVe Cream · lock in adapalene', xp: 10 },
+    { id: 'sleep', icon: '💤', name: 'In Bed by 11pm', detail: '8.5hrs target · testosterone peaks 11pm–3am', xp: 15 },
+  ]
+};
+
+const TOTAL_XP = Object.values(HABITS).flat().reduce((a, h) => a + h.xp, 0) + 20; // +20 for water
+
+const SCORES = [
+  { min: 0, max: 20, label: 'Starting the journey', color: '#555' },
+  { min: 21, max: 40, label: 'Building habits', color: '#ff8c42' },
+  { min: 41, max: 60, label: 'Skin is improving', color: '#ffcc00' },
+  { min: 61, max: 80, label: 'Looking better daily', color: '#44dd88' },
+  { min: 81, max: 100, label: 'Locked in 🔒', color: '#d4ff00' },
+];
+
+// ============ RENDER HABITS ============
+function renderHabits() {
+  const { db, key, day } = getTodayData();
+  const sections = [
+    { id: 'morning-habits', list: HABITS.morning },
+    { id: 'supp-habits', list: HABITS.supps },
+    { id: 'day-habits', list: HABITS.day },
+    { id: 'night-habits', list: HABITS.night },
+  ];
+
+  sections.forEach(({ id, list }) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = list.map(h => {
+      const done = day.habits[h.id];
+      return `
+        <div class="habit-item ${done ? 'done' : ''}" onclick="toggleHabit('${h.id}', ${h.xp})" id="habit-${h.id}">
+          <div class="habit-check">${done ? '✓' : ''}</div>
+          <div class="habit-icon">${h.icon}</div>
+          <div class="habit-body">
+            <div class="habit-name">${h.name}</div>
+            <div class="habit-detail">${h.detail}</div>
+          </div>
+          <div class="habit-xp">+${h.xp}</div>
+        </div>
+      `;
+    }).join('');
+  });
+
+  updateScore();
+}
+
+function toggleHabit(id, xp) {
+  const { db, key, day } = getTodayData();
+  const wasDone = day.habits[id];
+  day.habits[id] = !wasDone;
+  db[key] = day;
+  saveToday(db);
+
+  const el = document.getElementById(`habit-${id}`);
+  if (el) {
+    el.classList.toggle('done');
+    const check = el.querySelector('.habit-check');
+    if (check) check.textContent = day.habits[id] ? '✓' : '';
+    el.querySelector('.habit-name').style.textDecoration = day.habits[id] ? 'line-through' : '';
+    el.querySelector('.habit-name').style.color = day.habits[id] ? '' : '';
+  }
+
+  if (!wasDone) showXP(`+${xp} XP`, event);
+  updateScore();
+  updateStreak();
+}
+
+// ============ SCORE ============
+function updateScore() {
+  const { day } = getTodayData();
+  const allHabits = Object.values(HABITS).flat();
+  let earned = 0;
+  let done = 0;
+  let total = allHabits.length;
+
+  allHabits.forEach(h => {
+    if (day.habits[h.id]) { earned += h.xp; done++; }
+  });
+
+  // water bonus
+  if (day.water >= 8) earned += 20;
+
+  const pct = Math.round((earned / TOTAL_XP) * 100);
+  const score = pct;
+
+  document.getElementById('todayScore').textContent = score;
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('pctText').textContent = pct + '%';
+  document.getElementById('mainProgressBar').style.width = pct + '%';
+
+  const band = SCORES.find(s => pct >= s.min && pct <= s.max) || SCORES[0];
+  document.getElementById('scoreQuote').textContent = band.label;
+  document.getElementById('todayScore').style.color = band.color;
+}
+
+// ============ WATER ============
+function renderWater() {
+  const { day } = getTodayData();
+  const grid = document.getElementById('waterGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const cup = document.createElement('div');
+    cup.className = `water-cup ${i < day.water ? 'filled' : ''}`;
+    cup.textContent = i < day.water ? '💧' : '○';
+    cup.onclick = () => toggleWater(i);
+    grid.appendChild(cup);
+  }
+  const litres = (day.water * 0.4).toFixed(1);
+  document.getElementById('waterLitres').textContent = litres + 'L';
+  document.getElementById('waterLabel').textContent = `${day.water} / 8 cups`;
+}
+
+function toggleWater(i) {
+  const { db, key, day } = getTodayData();
+  day.water = (day.water === i + 1) ? i : i + 1;
+  db[key] = day;
+  saveToday(db);
+  renderWater();
+  updateScore();
+  if (day.water === 8) showToast('💧 Water goal complete! +20 XP');
+}
+
+// ============ STREAK ============
+function updateStreak() {
+  const db = getDB();
+  const today = todayKey();
+  let streak = 0;
+  let d = new Date();
+
+  for (let i = 0; i < 365; i++) {
+    const k = d.toISOString().split('T')[0];
+    const dayData = db[k];
+    if (!dayData) break;
+    const done = Object.values(dayData.habits || {}).filter(Boolean).length;
+    if (done === 0 && k !== today) break;
+    if (done > 0 || k === today) streak++;
+    d.setDate(d.getDate() - 1);
+  }
+
+  document.getElementById('streakNum').textContent = streak;
+  return streak;
+}
+
+// ============ STREAK CALENDAR ============
+function renderCalendar() {
+  const el = document.getElementById('streak-calendar');
+  const ml = document.getElementById('monthLabel');
+  if (!el) return;
+
+  const db = getDB();
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  ml.textContent = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+
+  const days = new Date(year, month + 1, 0).getDate();
+  el.innerHTML = '';
+
+  ['S','M','T','W','T','F','S'].forEach(d => {
+    const h = document.createElement('div');
+    h.style.cssText = 'text-align:center; font-size:9px; color:var(--muted); padding:2px 0;';
+    h.textContent = d;
+    el.appendChild(h);
+  });
+
+  const firstDay = new Date(year, month, 1).getDay();
+  for (let i = 0; i < firstDay; i++) {
+    el.appendChild(document.createElement('div'));
+  }
+
+  for (let d = 1; d <= days; d++) {
+    const date = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayData = db[date];
+    const done = dayData ? Object.values(dayData.habits || {}).filter(Boolean).length : 0;
+    const isToday = date === todayKey();
+
+    const div = document.createElement('div');
+    div.style.cssText = `aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:10px; border-radius:2px; font-weight:500; transition:all 0.2s;`;
+
+    if (isToday) {
+      div.style.background = 'var(--accent)';
+      div.style.color = 'var(--bg)';
+    } else if (done > 5) {
+      div.style.background = 'rgba(68,221,136,0.2)';
+      div.style.color = 'var(--green)';
+    } else if (done > 0) {
+      div.style.background = 'rgba(255,140,66,0.15)';
+      div.style.color = 'var(--orange)';
+    } else if (d < now.getDate()) {
+      div.style.color = 'var(--muted)';
+    } else {
+      div.style.color = 'var(--border2)';
+    }
+
+    div.textContent = d;
+    el.appendChild(div);
+  }
+}
+
+// ============ PROGRESS ============
+function logProgress() {
+  const db = getDB();
+  if (!db.progress) db.progress = [];
+
+  const entry = {
+    date: todayKey(),
+    weight: parseFloat(document.getElementById('inp-weight').value) || null,
+    sleep: parseFloat(document.getElementById('inp-sleep').value) || null,
+    skin: parseInt(document.getElementById('inp-skin').value) || null,
+    energy: parseInt(document.getElementById('inp-energy').value) || null,
+  };
+
+  db.progress.push(entry);
+  if (db.progress.length > 52) db.progress.shift();
+  saveDB(db);
+
+  document.querySelectorAll('.log-input').forEach(i => i.value = '');
+  renderProgress();
+  showToast('📊 Progress logged!');
+}
+
+function renderProgress() {
+  const db = getDB();
+  const prog = (db.progress || []).slice(-8);
+  const el = document.getElementById('progress-metrics');
+  if (!el) return;
+
+  const metrics = [
+    { key: 'weight', label: 'Weight', unit: 'kg', color: 'orange' },
+    { key: 'skin', label: 'Skin Rating', unit: '/10', color: 'green' },
+    { key: 'sleep', label: 'Sleep', unit: 'hrs', color: 'purple' },
+    { key: 'energy', label: 'Energy', unit: '/10', color: 'blue' },
+  ];
+
+  el.innerHTML = metrics.map(m => {
+    const vals = prog.map(p => p[m.key]).filter(v => v !== null);
+    if (!vals.length) return '';
+    const latest = vals[vals.length - 1];
+    const prev = vals.length > 1 ? vals[vals.length - 2] : null;
+    const diff = prev !== null ? (latest - prev).toFixed(1) : null;
+    const changeClass = diff === null ? 'change-same' : parseFloat(diff) > 0 ? 'change-up' : diff < 0 ? 'change-down' : 'change-same';
+    const changeText = diff === null ? 'No comparison' : (parseFloat(diff) > 0 ? '+' : '') + diff;
+
+    const max = Math.max(...vals);
+    const bars = vals.map(v => {
+      const h = max > 0 ? Math.round((v / max) * 36) : 4;
+      return `<div class="spark-bar" style="height:${h}px; ${v === latest ? 'background:var(--'+m.color+')' : ''}"></div>`;
+    }).join('');
+
+    return `
+      <div class="metric-card">
+        <div class="metric-header">
+          <div class="metric-name">${m.label}</div>
+          <div class="metric-change ${changeClass}">${changeText}</div>
+        </div>
+        <div class="metric-val">${latest}<span class="metric-unit"> ${m.unit}</span></div>
+        <div class="sparkline">${bars}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============ GYM ============
+const GYM_PLANS = {
+  push: [
+    { name: 'Bench Press', muscle: 'Chest', sets: 3, reps: '8–10', note: 'Control the descent. Full range.' },
+    { name: 'Overhead Press', muscle: 'Shoulders', sets: 3, reps: '8–10', note: 'Brace core. Don\'t arch back.' },
+    { name: 'Incline DB Press', muscle: 'Upper Chest', sets: 3, reps: '10–12', note: '30–45° incline.' },
+    { name: 'Lateral Raises', muscle: 'Side Delts', sets: 3, reps: '12–15', note: 'Slight bend in elbows. Lead with elbows.' },
+    { name: 'Tricep Pushdown', muscle: 'Triceps', sets: 3, reps: '12–15', note: 'Elbows fixed at sides.' },
+  ],
+  pull: [
+    { name: 'Deadlift', muscle: 'Full Back', sets: 3, reps: '5', note: 'Most important lift. Learn form first. Fixes posture.' },
+    { name: 'Pull-ups / Lat Pulldown', muscle: 'Lats', sets: 3, reps: '8–10', note: 'Full hang, pull chest to bar.' },
+    { name: 'Seated Cable Row', muscle: 'Mid Back', sets: 3, reps: '10–12', note: 'Squeeze shoulder blades at top.' },
+    { name: 'Face Pulls', muscle: 'Rear Delts · Posture', sets: 3, reps: '15', note: 'Fixes forward neck posture. Do these always.' },
+    { name: 'Barbell Curls', muscle: 'Biceps', sets: 3, reps: '10–12', note: 'No swinging. Supinate at top.' },
+  ],
+  legs: [
+    { name: 'Squat', muscle: 'Quads · Glutes', sets: 3, reps: '8–10', note: 'King of all lifts. Massive testosterone spike.' },
+    { name: 'Romanian Deadlift', muscle: 'Hamstrings', sets: 3, reps: '10–12', note: 'Feel the stretch in hamstrings. Hinge, don\'t squat.' },
+    { name: 'Leg Press', muscle: 'Quads', sets: 3, reps: '12–15', note: 'Don\'t lock knees at top.' },
+    { name: 'Leg Curl', muscle: 'Hamstrings', sets: 3, reps: '12–15', note: 'Controlled on the way down.' },
+    { name: 'Calf Raises', muscle: 'Calves', sets: 4, reps: '15–20', note: 'Full stretch at bottom. Pause at top.' },
+    { name: 'Neck Curls', muscle: 'Neck', sets: 2, reps: '15', note: 'Builds neck thickness. Use plate on forehead lying down.' },
+  ],
+  cali: [
+    { name: 'Push-ups', muscle: 'Chest · Shoulders · Triceps', sets: 4, reps: 'Max', note: 'Elevate feet for upper chest. Slow negatives.' },
+    { name: 'Pike Push-ups', muscle: 'Shoulders', sets: 3, reps: '10–15', note: 'Hips high, head goes toward floor.' },
+    { name: 'Pull-ups / Inverted Rows', muscle: 'Back · Biceps', sets: 4, reps: 'Max', note: 'Use a park bar or edge of table for rows.' },
+    { name: 'Dips (chair)', muscle: 'Triceps · Chest', sets: 3, reps: '12–15', note: 'Lean forward for chest, upright for triceps.' },
+    { name: 'Bulgarian Split Squats', muscle: 'Quads · Glutes', sets: 3, reps: '10 each leg', note: 'Back foot on chair. Most effective no-equipment leg.' },
+    { name: 'Glute Bridges', muscle: 'Glutes · Hamstrings', sets: 3, reps: '15–20', note: 'Squeeze glutes at top. Hold 1 second.' },
+    { name: 'Plank', muscle: 'Core · Posture', sets: 3, reps: '45–60 sec', note: 'Straight line head to heels. Don\'t let hips sag.' },
+  ]
+};
+
+function renderGym(day, panelId) {
+  const plan = GYM_PLANS[day];
+  const container = document.getElementById(`exercises-${panelId}`);
+  if (!container || !plan) return;
+
+  container.innerHTML = plan.map((ex, ei) => `
+    <div class="exercise-item">
+      <div class="ex-top">
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-muscle">${ex.muscle}</div>
+        </div>
+        <div class="ex-sets">${ex.sets}×${ex.reps}</div>
+      </div>
+      <div style="font-size:10px; color:var(--muted2); margin-bottom:10px; font-style:italic;">💡 ${ex.note}</div>
+      ${Array.from({length:ex.sets}, (_,si) => `
+        <div class="set-row">
+          <div class="set-label">Set ${si+1}</div>
+          <input class="set-input" type="number" placeholder="kg" id="gym-${day}-${ei}-${si}-w">
+          <input class="set-input" type="number" placeholder="reps" id="gym-${day}-${ei}-${si}-r">
+          <div class="set-done" id="gym-${day}-${ei}-${si}-d" onclick="toggleSet(this)">○</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function toggleSet(el) {
+  el.classList.toggle('checked');
+  el.textContent = el.classList.contains('checked') ? '✓' : '○';
+  if (el.classList.contains('checked')) showToast('Set complete 💪');
+}
+
+function switchGymDay(idx, btn) {
+  document.querySelectorAll('.gym-day-panel').forEach((p, i) => p.style.display = i === idx ? 'block' : 'none');
+  document.querySelectorAll('.gym-tab').forEach((t, i) => {
+    t.style.borderBottomColor = i === idx ? 'var(--accent)' : 'transparent';
+    t.style.color = i === idx ? 'var(--accent)' : 'var(--muted)';
+  });
+}
+
+// ============ TIMER ============
+let timerInterval = null;
+let timerSeconds = 90;
+let timerRunning = false;
+
+function openTimerModal() {
+  document.getElementById('timerModal').classList.add('open');
+  updateTimerDisplay();
+}
+
+function closeTimerModal() {
+  document.getElementById('timerModal').classList.remove('open');
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('timerBtn').textContent = 'Start';
+}
+
+function setTimer(s) {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = s;
+  document.getElementById('timerBtn').textContent = 'Start';
+  updateTimerDisplay();
+}
+
+function startTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timerBtn').textContent = 'Resume';
+  } else {
+    if (timerSeconds <= 0) setTimer(90);
+    timerRunning = true;
+    document.getElementById('timerBtn').textContent = 'Pause';
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      updateTimerDisplay();
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('timerBtn').textContent = 'Start';
+        showToast('⏱ Rest complete! Next set.');
+        try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e) {}
+      }
+    }, 1000);
+  }
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  document.getElementById('timerDisplay').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ============ PAGE NAV ============
+function switchPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('screen').scrollTop = 0;
+
+  if (name === 'progress') { renderProgress(); renderCalendar(); }
+}
+
+// ============ TOGGLE PANELS ============
+function toggleIng(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function toggleGuide(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ============ ADAPALENE WEEK ============
+function toggleAdapalene(w) {
+  [1,2,3].forEach(i => {
+    const el = document.getElementById(`ad-w${i}`);
+    if (el) {
+      el.style.background = i === w ? 'var(--accent-dim)' : 'transparent';
+      el.style.borderColor = i === w ? 'var(--accent)' : 'var(--border)';
+      el.style.color = i === w ? 'var(--accent)' : 'var(--muted2)';
+    }
+  });
+  const labels = ['3× per week (Mon/Wed/Fri)', '5× per week (skip Sat/Sun)', 'Every night'];
+  showToast(`Adapalene: ${labels[w-1]}`);
+}
+
+// ============ UI UTILS ============
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showXP(text, e) {
+  const pop = document.createElement('div');
+  pop.className = 'xp-pop';
+  pop.textContent = text;
+  const x = e ? e.clientX - 20 : window.innerWidth / 2;
+  const y = e ? e.clientY - 20 : window.innerHeight / 2;
+  pop.style.left = x + 'px';
+  pop.style.top = y + 'px';
+  document.body.appendChild(pop);
+  requestAnimationFrame(() => {
+    pop.style.opacity = '1';
+    pop.style.transform = 'translateY(-40px)';
+  });
+  setTimeout(() => {
+    pop.style.opacity = '0';
+    setTimeout(() => pop.remove(), 600);
+  }, 800);
+}
+
+// ============ DATE / INIT ============
+function setDate() {
+  const opts = { weekday: 'short', month: 'short', day: 'numeric' };
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', opts).toUpperCase();
+}
+
+function init() {
+  setDate();
+  renderHabits();
+  renderWater();
+  updateStreak();
+  renderCalendar();
+  renderProgress();
+  renderGym('push', 'push');
+  renderGym('pull', 'pull');
+  renderGym('legs', 'legs');
+  renderGym('cali', 'cali');
+}
+
+// Close modal on background tap
+document.getElementById('timerModal').addEventListener('click', function(e) {
+  if (e.target === this) closeTimerModal();
+});
+
+init();
+</script>
+</body>
+</html>
